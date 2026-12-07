@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Buddy — Vibe-Based Movie &amp; Series Finder (India)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#F59E0B',
+            'on-primary': '#0B0F19',
+            'primary-container': '#2D210B',
+            'on-primary-container': '#FCD34D',
+            'secondary': '#94A3B8',
+            'on-secondary': '#0B0F19',
+            'secondary-container': '#1B2438',
+            'on-secondary-container': '#EEF2FF',
+            'background': '#0B0F19',
+            'on-background': '#EEF2FF',
+            'surface': '#0B0F19',
+            'surface-container-lowest': '#080B12',
+            'surface-container-low': '#0F1422',
+            'surface-container': '#131A2A',
+            'surface-container-high': '#1B2438',
+            'surface-container-highest': '#232E47',
+            'on-surface': '#EEF2FF',
+            'on-surface-variant': '#94A3B8',
+            'outline': '#3B4D75',
+            'outline-variant': '#283552',
+            'success': '#34D399',
+            'on-success': '#062E20',
+            'error': '#F87171',
+            'on-error': '#3B0A0A',
+          },
+          fontFamily: {
+            'display': ['"Alata"', 'sans-serif'],
+            'headline': ['"Alata"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Instrument Sans"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen flex flex-col justify-between">
+    <div class="w-full max-w-[960px] mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-8 flex-1 flex flex-col gap-6">
+
+      <!-- 1. Top Header -->
+      <header class="flex items-center justify-between gap-4 pb-4 border-b border-outline-variant">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-md bg-primary-container border border-primary flex items-center justify-center shrink-0 text-on-primary-container" aria-hidden="true">
+            <span class="material-symbols-outlined text-2xl">movie</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h1 class="font-headline text-2xl sm:text-3xl text-on-surface tracking-tight">Movie Buddy</h1>
+            <p class="text-sm text-on-surface-variant">Vibe-based movie &amp; series finder for India &bull; 3,000 curated titles</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- 2. Welcome Card & 4 Example Prompts -->
+      <section class="rounded-xl bg-surface-container border border-outline-variant p-4 sm:p-5 flex flex-col gap-3.5">
+        <div class="flex flex-col gap-1">
+          <h2 class="font-headline text-lg text-primary">Welcome to Movie Buddy!</h2>
+          <p class="text-sm text-on-surface-variant">
+            Tell me your mood, language, runtime, platform, or a title you loved&mdash;I'll pick up to 5 spoiler-free
+            matches from our 3,000-title dataset and show where to legally stream, rent, or buy them in India.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="example-prompts">
+          <button type="button" class="prompt-chip text-left rounded-lg bg-surface-container-high border border-outline-variant px-3.5 py-2.5 text-sm text-on-surface hover:border-primary hover:bg-surface-container-highest transition-colors disabled:opacity-60 disabled:cursor-not-allowed" data-prompt="Something light about friendship, Kannada or Hindi, under 2 hours, free to watch">
+            Something light about friendship, Kannada or Hindi, under 2 hours, free to watch
+          </button>
+          <button type="button" class="prompt-chip text-left rounded-lg bg-surface-container-high border border-outline-variant px-3.5 py-2.5 text-sm text-on-surface hover:border-primary hover:bg-surface-container-highest transition-colors disabled:opacity-60 disabled:cursor-not-allowed" data-prompt="Family thriller, safe to watch with parents, no gore">
+            Family thriller, safe to watch with parents, no gore
+          </button>
+          <button type="button" class="prompt-chip text-left rounded-lg bg-surface-container-high border border-outline-variant px-3.5 py-2.5 text-sm text-on-surface hover:border-primary hover:bg-surface-container-highest transition-colors disabled:opacity-60 disabled:cursor-not-allowed" data-prompt="More like Lucia, mind-bending thriller">
+            More like Lucia, mind-bending thriller
+          </button>
+          <button type="button" class="prompt-chip text-left rounded-lg bg-surface-container-high border border-outline-variant px-3.5 py-2.5 text-sm text-on-surface hover:border-primary hover:bg-surface-container-highest transition-colors disabled:opacity-60 disabled:cursor-not-allowed" data-prompt="Cozy Korean series to binge on Netflix">
+            Cozy Korean series to binge on Netflix
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. Conversation Area -->
+      <main id="messages" class="flex flex-col gap-5" aria-live="polite"></main>
+    </div>
+
+    <!-- 4. Sticky Search / Chat Bar + 5. Mandatory Footer -->
+    <div class="sticky bottom-0 z-20 bg-surface/95 backdrop-blur border-t border-outline-variant">
+      <div class="w-full max-w-[960px] mx-auto px-4 sm:px-6 pt-3 pb-3 flex flex-col gap-2.5">
+        <form id="chat-form" class="flex items-center gap-2.5">
+          <label class="relative flex items-center flex-1">
+            <span class="sr-only">Describe a vibe, language, runtime, or similar title</span>
+            <span aria-hidden="true" class="material-symbols-outlined absolute left-4 text-on-surface-variant text-lg pointer-events-none">search</span>
+            <input
+              id="chat-input"
+              type="search"
+              maxlength="1500"
+              autocomplete="off"
+              required
+              placeholder="Describe a vibe, language, runtime, or 'more like <title>'..."
+              class="w-full rounded-full bg-surface-container-high border border-outline-variant pl-11 pr-4 py-2.5 sm:py-3 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+            />
+          </label>
+          <button
+            id="send-btn"
+            type="submit"
+            class="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-5 py-2.5 sm:py-3 text-sm font-semibold shrink-0 transition-colors hover:bg-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            Find Picks
+          </button>
+        </form>
+
+        <footer class="text-center">
+          <p class="text-xs text-on-surface-variant">
+            This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability by JustWatch.
+          </p>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
