@@ -42,10 +42,7 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Warm-load FastEmbed ONNX model, ChromaDB, and display index once at startup."""
-    get_embedding_model()
-    get_chroma_collection()
-    load_display_index()
+    """Bind 0.0.0.0:$PORT immediately; FastEmbed & ChromaDB lazy-load on first request."""
     yield
 
 

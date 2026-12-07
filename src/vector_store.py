@@ -20,8 +20,17 @@ COLLECTION_NAME = "movie_buddy_titles"
 
 @lru_cache(maxsize=1)
 def get_embedding_model(model_name: str = EMBEDDING_MODEL_NAME) -> TextEmbedding:
-    """Return a cached FastEmbed ONNX CPU embedding model instance."""
-    return TextEmbedding(model_name=model_name)
+    """Return a cached single-thread FastEmbed ONNX CPU model for low RAM usage."""
+    return TextEmbedding(model_name=model_name, threads=1)
+
+
+@lru_cache(maxsize=4)
+def _get_cached_collection(chroma_dir_str: str, collection_name: str) -> chromadb.Collection:
+    client = chromadb.PersistentClient(path=chroma_dir_str)
+    return client.get_or_create_collection(
+        name=collection_name,
+        metadata={"hnsw:space": "cosine"},
+    )
 
 
 def get_chroma_collection(
@@ -30,11 +39,7 @@ def get_chroma_collection(
 ) -> chromadb.Collection:
     """Open or create the persistent ChromaDB collection using cosine similarity."""
     chroma_dir.mkdir(parents=True, exist_ok=True)
-    client = chromadb.PersistentClient(path=str(chroma_dir))
-    return client.get_or_create_collection(
-        name=collection_name,
-        metadata={"hnsw:space": "cosine"},
-    )
+    return _get_cached_collection(str(chroma_dir.resolve()), collection_name)
 
 
 def embed_and_store_chunks(
